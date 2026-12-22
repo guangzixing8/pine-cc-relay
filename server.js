@@ -14,7 +14,7 @@ const server = http.createServer(async (req, res) => {
       const m = cr.match(/\/(\d+)$/);
       const total = m ? m[1] : (r0.headers.get('content-length') || '0');
       try { r0.body && r0.body.cancel(); } catch {}
-      res.writeHead(200, { 'content-type': 'application/octet-stream', 'accept-ranges': 'bytes', 'content-length': total, 'cache-control': 'no-store' });
+      res.writeHead(200, { 'content-type': 'application/octet-stream', 'accept-ranges': 'bytes', 'content-length': total, 'cache-control': 'no-store', 'x-up-status': String(r0.status), 'x-up-cr': cr.slice(0,80), 'x-up-cl': String(r0.headers.get('content-length')) });
       return res.end();
     }
     const headers = { 'User-Agent': 'Mozilla/5.0 (compatible; pine-relay/1.0)' };
