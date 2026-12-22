@@ -8,6 +8,15 @@ const server = http.createServer(async (req, res) => {
     if (!u.pathname.startsWith('/cc/')) { res.writeHead(404, {'content-type':'text/plain'}); return res.end('not found'); }
     const p = u.pathname.slice(4) + (u.search || '');
     if (!/^cc-index\/table\/cc-main\/warc\/crawl=CC-MAIN-[0-9-]+\/subset=warc\/[A-Za-z0-9._\/=-]+$/.test(p)) { res.writeHead(400); return res.end('bad path'); }
+    if (req.method === 'HEAD') {
+      const r0 = await fetch(BASE + p, { method: 'GET', headers: { 'User-Agent': 'Mozilla/5.0 (compatible; pine-relay/1.0)', Range: 'bytes=0-0' }, signal: AbortSignal.timeout(30000) });
+      const cr = r0.headers.get('content-range') || '';
+      const m = cr.match(/\/(\d+)$/);
+      const total = m ? m[1] : (r0.headers.get('content-length') || '0');
+      try { r0.body && r0.body.cancel(); } catch {}
+      res.writeHead(200, { 'content-type': 'application/octet-stream', 'accept-ranges': 'bytes', 'content-length': total, 'cache-control': 'no-store' });
+      return res.end();
+    }
     const headers = { 'User-Agent': 'Mozilla/5.0 (compatible; pine-relay/1.0)' };
     if (req.headers['range']) headers['Range'] = req.headers['range'];
     const r = await fetch(BASE + p, { headers, signal: AbortSignal.timeout(60000) });
