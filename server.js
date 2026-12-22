@@ -24,9 +24,8 @@ const server = http.createServer(async (req, res) => {
     for (const k of ['content-range', 'content-length']) { const v = r.headers.get(k); if (v) h[k] = v; }
     res.writeHead(r.status, h);
     if (!r.body) return res.end();
-    const reader = r.body.getReader();
-    for (;;) { const { done, value } = await reader.read(); if (done) break; res.write(value); }
-    res.end();
+    const buf = Buffer.from(await r.arrayBuffer());
+    res.end(buf);
   } catch (e) {
     try { res.writeHead(502, {'content-type':'text/plain'}); res.end('relay error: ' + String((e && e.message) || e)); } catch {}
   }
